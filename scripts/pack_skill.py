@@ -45,11 +45,12 @@ STATE_FILE = os.path.join(BUILD_DIR, ".sync_state.json")
 DOC_ORDER = [
     ("SKILL.md", "技能主文档 {}", None),
     ("README.md", "安装与使用说明 {}", None),
-    ("references/dsm-deployment-guide.md", "新机开荒部署要点（官方指南提炼）", None),
+    ("references/dsm-deployment-guide.md", "新机开荒部署要点（官方指南 + 本机 UI 初始化）", None),
     ("references/dsm-web-api.md", "DSM Web API 通路", None),
     ("references/cli-commands.md", "官方 CLI 命令参考", None),
     ("references/lan-discovery.md", "局域网发现（findhostd / mDNS / SSDP）", None),
     ("references/browser-automation.md", "浏览器自动化通路", None),
+    ("references/package-install.md", "套件安装：Web API 离线 + synopkg CLI 实测", None),
     ("references/nfs-service.md", "NFS 文件服务（导出 / 挂载 / 语义）", None),
     ("references/perf-and-network.md", "性能与网络诊断（瓶颈定位 / 多网卡路由 / 口径）", None),
     ("references/dsm-upgrade.md", "DSM 固件升级与套件批量升级（官方通道）", None),

@@ -1,11 +1,11 @@
 ---
 name: synology-nas-cli
-description: "通过 SSH（root/官方 CLI）或 DSM Web API 管理群晖 Synology NAS（DSM）：查状态、管用户与共享、传文件、局域网发现、NFS、性能诊断、DSM 升级、批量整理、硬盘兼容性、媒体与转码、LDAP 账号写入与配额验收。默认只读，改配置需显式确认。当用户提到群晖 / Synology / NAS / DSM / NFS / LDAP / 配额 / synouser / synoshare / dsm_api 时使用。"
-version: 1.8.0
+description: "通过 SSH（root/官方 CLI）或 DSM Web API 管理群晖 Synology NAS（DSM）：查状态、管用户与共享、传文件、局域网发现、NFS、性能诊断、首次装机 UI 初始化、synopkg 套件安装、DSM 升级、批量整理、硬盘兼容性、媒体与转码、LDAP 账号写入与配额验收。默认只读，改配置需显式确认。当用户提到群晖 / Synology / NAS / DSM / NFS / LDAP / 配额 / 装系统 / 装套件 / synopkg install / 服务器名 / 管理员账号 / synouser / synoshare / dsm_api 时使用。"
+version: 1.9.0
 display_name: "群晖 NAS 管理助手"
 display_name_en: "Synology NAS CLI Manager"
-description_zh: "群晖 Synology NAS（DSM）实操技能包：SSH root、官方 CLI、DSM Web API、FileStation、AD 域控、浏览器自动化；覆盖巡检、NFS、性能诊断、系统升级、批量文件整理、硬盘兼容性、Peach 与 h265 转码、LDAP 服务端账号写入与客户端排障、共享与用户配额验收。只读优先，改配置/破坏性操作需显式确认。"
-description_en: "Practical skill pack for Synology NAS (DSM): SSH root, official CLI, DSM Web API, FileStation, AD, browser automation — status checks, NFS, performance diagnostics, DSM/package upgrades, bulk file ops, drive compatibility, media and h265 transcoding, LDAP account write and client troubleshooting, share/user quota verification. Read-only by default; mutating ops need explicit confirmation."
+description_zh: "群晖 Synology NAS（DSM）实操技能包：SSH root、官方 CLI、DSM Web API、FileStation、AD 域控、浏览器自动化、首次装机 UI 初始化（服务器名/管理员账号密码）、synopkg 套件安装；覆盖巡检、NFS、性能诊断、系统升级、批量文件整理、硬盘兼容性、Peach 与 h265 转码、LDAP 服务端账号写入与客户端排障、共享与用户配额验收。只读优先，改配置/破坏性操作需显式确认。"
+description_en: "Practical skill pack for Synology NAS (DSM): SSH root, official CLI, DSM Web API, FileStation, AD, browser automation, first-boot UI setup (server name/admin credentials) and synopkg package install — status checks, NFS, performance diagnostics, DSM/package upgrades, bulk file ops, drive compatibility, media and h265 transcoding, LDAP account write and client troubleshooting, share/user quota verification. Read-only by default; mutating ops need explicit confirmation."
 agent_created: true
 ---
 
@@ -161,6 +161,11 @@ findhostd 一次命中；反过来一台没装 DSM 的裸机只回应 SSDP、fin
 NAS 在线装因连不上 Synology CDN 会失败（error 400），改用本地 `.spk` → FileStation 上传 →
 `SYNO.Core.Package.Installation` 安装即可，脚本 `scripts/install_packages.py` 已封装
 （详见 references/package-install.md）。
+
+**本机实测口径**：首次装系统走 UI（Web Assistant / Synology Assistant）；**服务器名、
+管理员账号、密码都在装完后的 UI 初始化页设置**，不要猜 CLI 入口。系统装好、SSH/root
+可用后，套件安装优先用 CLI：`sudo synopkg install /path/to/<pkg>.spk`；不能 SSH 时才走
+上面的 Web API 离线路线。套件安装会重启 web service，SSH 短暂断连属正常。
 
 核心姿势是在**已登录页面上下文里**执行 `SYNO.API.Request`（不用自己管 sid / token）：
 
@@ -474,6 +479,7 @@ Peach 的硬件转码是给**播放**用的实时 H.264/VAAPI，本节的 h265 �
 | synonet | 网络：DHCP/静态 IP/网关/DNS/MTU/主机名 |
 | synoservice | 服务：启停/开关/列表（ssh、samba、ftp、nfs…）—— ⚠️ 实测 DSM 7.3-81180 上不存在，见下方 |
 | synowin | 加入工作组 / ADS 域 |
+| **synopkg** | 套件：`install /path/to/<pkg>.spk`（装完重启 web service）、`list` / `status <id>` / `start/stop`；包 id 用 `ls /var/packages` |
 | **synosharequota** | **配额（唯一可靠通道）**：`get/set <share> [MB]`、`get-user/set-user <share> <user> [MB]`、`get-all/get-reserved` |
 | **synoquota** | 卷级配额：`--get/--set <user> <vol> <size>`、`--initial/--off <vol>`、`--status`、`--vol_v2_rescan` |
 
@@ -525,6 +531,11 @@ systemctl status <服务名>
 顺序：帐户 → 下 Assistant/硬件指南（离线场景先下 `.pat`）→ 装硬件 → 通电等 5 min →
 装 DSM（约 10 min，**中途别断电**）→ 网络（链路聚合/SHA/MTU）→ 存储池 → 存储空间 →
 账号 → 共享文件夹 → 文件协议 → 日志归档 → 安全加固。
+
+**本机实测**：系统安装用 Web Assistant UI；服务器名 / 管理员账号 / 密码在装完后的
+UI 向导里填。SSH 打开后，套件安装可用 `synopkg install /volume1/<目录>/<pkg>.spk`
+（写操作，需确认），细节见 `references/package-install.md` 第 5 节与
+`references/dsm-upgrade.md` 8.5–8.7。
 
 几条最容易踩的硬规则（先记住，细节查 reference）：
 

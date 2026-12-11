@@ -220,7 +220,9 @@ python3 scripts/nas_nic_sample.py --ifaces eth0,eth2 --seconds 15
 | 新机开荒，不知道按什么顺序配 | `references/dsm-deployment-guide.md`（11 步 checklist） |
 | 该选 RAID 5 还是 6、Btrfs 还是 Ext4 | 同上（选型表 + 安全加固清单） |
 | 看这台 NAS 型号 / DSM 版本 / 磁盘 | `nas_exec.py --health` 或 `dsm_api.py info` |
-| 给裸机装 DSM / 装套件 / 建共享文件夹 | 浏览器通路（Web API 走不通，见上方） |
+| 给裸机装 DSM、设服务器名 / 管理员账号密码 | Web Assistant UI；见 `references/dsm-deployment-guide.md`（本机实测口径） |
+| SSH 可用时装套件 | `sudo synopkg install /volume1/<目录>/<pkg>.spk`（写操作需确认；见 `references/package-install.md` 第 5 节） |
+| 不能 SSH 时装套件 / 建共享文件夹 | 浏览器或 Web API 离线路线（`references/package-install.md`、`references/browser-automation.md`） |
 | 不改任何东西，先看命令长什么样 | `nas_exec.py --dry-run "<命令>"` |
 | 建用户 / 建共享文件夹 / 改权限 | `nas_exec.py "/usr/syno/sbin/synouser --add …" --yes`（守卫会先拦一次） |
 | 查这台 DSM 支持哪些 API | `dsm_api.py apis <关键字>` |
@@ -323,9 +325,10 @@ python3 scripts/first_run.py
 | `CONTRIBUTING.md` | 协作规范：分支 + PR、提交前校验、内容红线 |
 | `references/cli-commands.md` | DSM CLI 命令（synouser / synoshare / synogroup …） |
 | `references/dsm-web-api.md` | DSM Web API 登录与调用 |
-| `references/dsm-deployment-guide.md` | 新机开荒：官方部署指南要点（RAID/文件系统选型、安全加固清单、DSM 6.2→7 对照） |
+| `references/dsm-deployment-guide.md` | 新机开荒：官方部署指南要点（RAID/文件系统选型、安全加固清单、DSM 6.2→7 对照）+ 本机 UI 初始化口径 |
 | `references/lan-discovery.md` | 局域网发现：findhostd 协议 + mDNS/SSDP，两个发现脚本 |
 | `references/browser-automation.md` | 浏览器通路：装 DSM、装套件、建 btrfs 卷、快照计划 API 契约 |
+| `references/package-install.md` | 套件安装：Web API 离线路线 + 本机实测 `synopkg install` CLI 路线、验证与坑位 |
 | `references/drive-compatibility.md` | 第三方硬盘兼容性：`support_disk_compatibility` 与兼容库两条路径、`syno_hdd_db.sh` 参数与源码坑、2025 系列政策、回滚 |
 | `references/ecosystem-boundaries.md` | 生态项目索引与能力边界：10 个社区项目实时核对（星标/许可证/风险分级）、四层架构、该不该做成「专家」的自检门槛 |
 | `references/nfs-service.md` | NFS 文件服务：导出规则读写、NFSv3 协议要点与实测坑、Windows 挂载、NFS vs SMB 取舍 |

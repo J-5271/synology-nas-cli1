@@ -1,5 +1,18 @@
 # 版本记录（CHANGELOG）
 
+## 2026-12-11 · v1.9.0 首次装机 UI 初始化 + synopkg 套件安装经验
+
+- **明确首次装机口径**：系统安装走 Web Assistant / Synology Assistant UI；
+  **服务器名、管理员账号、密码在装完后的 UI 初始化页设置**，不用 CLI 猜入口（本机实操）。
+- **补充套件安装 CLI 路线**：SSH/root 可用后优先 `sudo synopkg install /path/to/<pkg>.spk`；
+  安装会重启 web service，SSH 短暂断连属正常；复核用 `synopkg list` / `synopkg status <id>` /
+  `/var/packages/<id>/INFO`。与既有 Web API 离线路线并存：能 SSH 走 CLI，不能 SSH 走
+  FileStation + Web API。
+- **文档同步**：`dsm-deployment-guide.md` 增「本机实操口径」；`package-install.md` 新增第 5 节
+  并顺延脱敏节号；`SKILL.md` / `README.md` 补场景速查、CLI 表行与触发词；
+  `pack_skill.py` DOC_ORDER 补入此前遗漏的 `package-install.md`。
+- 版本号 `1.8.0` → `1.9.0`。
+
 ## 2026-12-11 · v1.8.0 双向合并：LDAP + 配额 + GitHub v1.7 全量回归
 
 - **背景**：本地 WorkBuddy SkillHub 快照被市场安装覆盖（`_skillhub_meta.json source=marketplace, version=1.3.0`；

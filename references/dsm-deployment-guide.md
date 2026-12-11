@@ -50,6 +50,15 @@
 > 的浏览器安装实测（含"需手动输入产品型号"这个坑）。本节是官方 6.2 的 Assistant/网页路径。
 > 两条路都能装，7.x 建议看浏览器那份。
 
+### 本机实操口径（首次装机）
+
+- **系统安装走 UI**：Web Assistant / Synology Assistant 里选版本或离线 `.pat`，
+  勾选数据将被删除，等约 10 分钟并自动重启；中途别断电。
+- **服务器名、管理员账号、密码都在装完后的 UI 初始化页设置**，不在 CLI 里猜入口；
+  管理员名避免 admin / administrator / root。
+- SSH/root 是在系统装好之后才用于运维；套件安装改走 CLI `synopkg install`，
+  详见 `references/package-install.md` 第 5 节。
+
 ## 三、第 3 章：网络（可选）
 
 - **Link Aggregation**：多网口聚合成一个逻辑口提带宽。

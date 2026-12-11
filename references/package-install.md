@@ -123,7 +123,29 @@ python3 scripts/install_packages.py status   # 看套件 status 是否 running�
 
 ---
 
-## 5. 安全与脱敏
+## 5. 本机实测：`synopkg install` 直装本地 .spk
+
+系统装好、SSH/root 可用后，套件安装优先走 CLI；不能 SSH 时才用本文 1–3 节的
+FileStation + Web API 离线路线。
+
+```bash
+# 1) 先把 .spk 放到 NAS 本地路径（FileStation / scp / 下载均可）
+md5sum /volume1/<目录>/<pkg>.spk    # 与官方页面给出的 md5 比对
+sudo synopkg install /volume1/<目录>/<pkg>.spk
+
+# 2) 复核（安装异步；web service 会重启，SSH 可能短暂断连）
+synopkg list | grep <包id>
+synopkg status <包id>
+grep -E "^(version|os_min_ver)" /var/packages/<包id>/INFO
+```
+
+- **写操作**：必须用户明确确认后执行；走 `nas_exec.py ... --yes` 或手工 SSH 均可。
+- **坑**：`synopkg install` 会重启 web service，SSH 短时不可用属正常；
+  `synopkg list | cut -d: -f1` 拿到的是「名字-版本」不是包 id，包 id 用 `ls /var/packages`；
+  部分包 `synopkg show <id>` 返回 `Package not found`，真实版本看 `INFO`
+  （详见 `references/dsm-upgrade.md` 8.5–8.7）。
+
+## 6. 安全与脱敏
 
 - 脚本只做「上传 + 安装 + 建目录 + 设归档 + 删安装包」，不含任何 SSH / 删系统文件能力。
 - 凭据全部走环境变量，不落盘、不写日志。
