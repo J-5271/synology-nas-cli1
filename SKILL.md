@@ -1,11 +1,11 @@
 ---
 name: synology-nas-cli
-description: "通过 SSH（root/官方 CLI）或 DSM Web API 管理群晖 Synology NAS（DSM）：查状态、管用户与共享、传文件、局域网发现、NFS、性能诊断、DSM 升级、批量整理、硬盘兼容性、媒体与转码。默认只读，改配置需显式确认。当用户提到群晖 / Synology / NAS / DSM / NFS / synouser / synoshare / dsm_api 时使用。"
-version: 1.7.0
+description: "通过 SSH（root/官方 CLI）或 DSM Web API 管理群晖 Synology NAS（DSM）：查状态、管用户与共享、传文件、局域网发现、NFS、性能诊断、DSM 升级、批量整理、硬盘兼容性、媒体与转码、LDAP 账号写入与配额验收。默认只读，改配置需显式确认。当用户提到群晖 / Synology / NAS / DSM / NFS / LDAP / 配额 / synouser / synoshare / dsm_api 时使用。"
+version: 1.8.0
 display_name: "群晖 NAS 管理助手"
 display_name_en: "Synology NAS CLI Manager"
-description_zh: "群晖 Synology NAS（DSM）实操技能包：SSH root、官方 CLI、DSM Web API、FileStation、AD 域控、浏览器自动化；覆盖巡检、NFS、性能诊断、系统升级、批量文件整理、硬盘兼容性、Peach 与 h265 转码。只读优先，改配置/破坏性操作需显式确认。"
-description_en: "Practical skill pack for Synology NAS (DSM): SSH root, official CLI, DSM Web API, FileStation, AD, browser automation — status checks, NFS, performance diagnostics, DSM/package upgrades, bulk file ops, drive compatibility, media and h265 transcoding. Read-only by default; mutating ops need explicit confirmation."
+description_zh: "群晖 Synology NAS（DSM）实操技能包：SSH root、官方 CLI、DSM Web API、FileStation、AD 域控、浏览器自动化；覆盖巡检、NFS、性能诊断、系统升级、批量文件整理、硬盘兼容性、Peach 与 h265 转码、LDAP 服务端账号写入与客户端排障、共享与用户配额验收。只读优先，改配置/破坏性操作需显式确认。"
+description_en: "Practical skill pack for Synology NAS (DSM): SSH root, official CLI, DSM Web API, FileStation, AD, browser automation — status checks, NFS, performance diagnostics, DSM/package upgrades, bulk file ops, drive compatibility, media and h265 transcoding, LDAP account write and client troubleshooting, share/user quota verification. Read-only by default; mutating ops need explicit confirmation."
 agent_created: true
 ---
 
@@ -125,6 +125,7 @@ IdentitiesOnly yes
 | 局域网发现（**先做这个**） | 与 NAS 同广播域 | 还不知道 IP / DSM 端口时，先把设备找出来 | references/lan-discovery.md |
 | DSM Web API（优先） | DSM 的 HTTP/HTTPS 端口 + 账号密码 | 查状态、列用户/共享文件夹、改 SSH 开关等大多数运维操作；不需要 SSH 处于开启状态 | references/dsm-web-api.md |
 | AD 域控管理 | LDAPS(636) + 域管凭据；SYSVOL 文件走 SSH exec 通道 | Directory Server（Samba AD DC）的用户/组/密码策略/GPO 管理 | references/synology-gpo.md |
+| LDAP 目录服务（Server / Client 两种角色） | 服务端 389/636 + bind 凭据；客户端看 `/etc/sssd/sssd.conf` 与 `/usr/syno/etc/private/ldap.secret` | 往群晖 LDAP Server 写账号（OA 对接）、判断该走 posix 还是 AD 属性、DSM 加入 LDAP 后域用户解析不出的排障 | references/ldap-server-client.md |
 | SSH + root | 22 或自定义 SSH 端口，且 DSM 里已启用 SSH | 需要真 shell：改系统文件、跑脚本、排查底层 | 本文档下方 + references/ssh-and-troubleshooting.md |
 | 浏览器自动化（兜底） | 能访问 DSM 网页 + `agent-browser` | Web API 干不了的：装 DSM、装套件、建共享文件夹、绕过磁盘兼容检查（见下方「第三方硬盘兼容性」专项） | references/browser-automation.md |
 
@@ -383,6 +384,13 @@ scripts/nas_exec.py "/usr/syno/sbin/synouser --help"       # 该版本真实语�
 | **批量文件整理（改名 / 归集 / 隔离）** | `references/bulk-file-rename.md` | 复用 `scripts/nas_exec.py` | 数万文件按规则改名归集、跨子卷搬运、清理无效文件 |
 | **Drive 客户端运维与上传后删本地** | `references/drive-client-and-retention.md` | 无（纯运维参考，取证走 `scripts/dsm_api.py`） | 用 Drive 传完要删本地、要判断任务方向性、删任务前评估风险 |
 | **换盘修复验收 / 登录风暴归因 / 并发压测** | `references/vdi-nas-acceptance-and-diagnosis.md` | 无（方法论，压测脚本按需自建） | 换盘后怎么验收、服务端 CPU 低但延迟高怎么归因、怎么造多条真实 SMB 会话 |
+| **配额（共享/用户）** | `references/quota.md` | `scripts/quota_verify.py`、`scripts/quota_verify_nas.sh` | 设共享/用户配额、验收「写满会不会卡住」、多套 LDAP 下给 Linux 分配额度 |
+
+**配额三条先记住**（细节见 `references/quota.md`）：
+
+1. **配额只能用 CLI 设**：`/usr/syno/sbin/synosharequota set|set-user`（MB）。Web API 走不通——`SYNO.Core.Share set` 报 **403**；`SYNO.Core.Quota set` 返回 `success:true` 却**不落库**，`get` 依旧空数组。设完必须 `get` 复核。
+2. **前提是 Btrfs**：`/etc/synoinfo.conf` 里 `support_share_quota` / `support_share_user_quota` 必须为 `yes`；ext4 上整条功能不存在。
+3. **回收有 0–3 秒延迟**：删完立刻写会假性满盘（实测删 768MB 后写 3 字节仍报满盘），应用侧必须对 `ENOSPC` 重试；`#recycle` 还占同一配额。
 
 三条最值钱的结论，先记住：
 
@@ -466,6 +474,10 @@ Peach 的硬件转码是给**播放**用的实时 H.264/VAAPI，本节的 h265 �
 | synonet | 网络：DHCP/静态 IP/网关/DNS/MTU/主机名 |
 | synoservice | 服务：启停/开关/列表（ssh、samba、ftp、nfs…）—— ⚠️ 实测 DSM 7.3-81180 上不存在，见下方 |
 | synowin | 加入工作组 / ADS 域 |
+| **synosharequota** | **配额（唯一可靠通道）**：`get/set <share> [MB]`、`get-user/set-user <share> <user> [MB]`、`get-all/get-reserved` |
+| **synoquota** | 卷级配额：`--get/--set <user> <vol> <size>`、`--initial/--off <vol>`、`--status`、`--vol_v2_rescan` |
+
+⚠️ 配额实测：Web API 设不了（`SYNO.Core.Share set`=403、`SYNO.Core.Quota set`=假成功）；`/usr/syno/bin` 下还有 `user-quota-refresh`。详见 `references/quota.md`。
 
 ⚠️ 实测校正（DS918+ / DSM 7.3-81180）：官方指南列的 6 个工具里，
 synoservice 在 /usr/syno/sbin/ 下已经没有了（synouser synogroup
@@ -838,6 +850,11 @@ Download Station 0x08；官方示例用到 0x10（Surveillance Station）。凑�
   **不是 root**；读 `/etc/exports` 报 Permission denied 是权限边界，不是服务没开。
 - **Git Bash / MSYS 会偷改你的路径参数** —— 传 `/volume1/...` 会变成 Windows 路径，
   传参前 `export MSYS_NO_PATHCONV=1`。
+- **LDAP 域用户解析不出，先查 `/usr/syno/etc/private/ldap.secret`** —— 里面存的是客户端绑定密码，
+  服务端改过管理员密码后不同步，sssd 一 bind 就 49，症状却是 `get_naming_context failed` + DSM `error 2702`，
+  极易误判成「禁止匿名绑定」（见 `references/ldap-server-client.md` 2.1）。
+- **群晖 LDAP Server 是 posix 不是 AD** —— `sAMAccountName` 等 AD 属性一律 17，`objectClass: user` 报 21，
+  缺 `sn`/`uidNumber`/`gidNumber`/`homeDirectory` 报 65；且**没有 `ldapadd`/`ldapdelete`**，只能用 `ldapmodify`。
 - **写性能必须标口径** —— SMB 写是页缓存口径、NFS 写默认 `FILE_SYNC` 是持久化口径，
   直接比大小会得出完全错误的结论（见 `references/perf-and-network.md`）。
 - **批量改名先写 WAL 再动文件** —— 破坏性批量操作，日志不先落盘就等于没有回退能力
@@ -882,6 +899,11 @@ Download Station 0x08；官方示例用到 0x10（Surveillance Station）。凑�
 
 该机上的额外校正：`/usr/syno/sbin/` 下**没有 `synoservice`**（synouser / synogroup /
 synoshare / synonet / synowin 都在），服务管理走 systemd。
+
+配额在该机的实测（2026-12-11）：两个卷均 Btrfs；`support_share_quota` 与
+`support_share_user_quota` 均为 `yes`；`synosharequota` / `synoquota` /
+`user-quota-refresh` 均存在（`/usr/syno/sbin/`）。双层配额（用户 256MB + 共享 1GB）
+分别精确卡点，见 `references/quota.md`。
 
 #### 档案 B · RS6426xs+ / DSM 7.4.1-90080
 

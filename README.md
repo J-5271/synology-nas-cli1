@@ -34,7 +34,7 @@
 不属于「通路」，每项有独立参考文档（均在 `references/`）：
 
 NFS 导出与挂载 · 性能与网络诊断 · DSM 升级与套件批量升级 · 批量文件整理（改名/归集/隔离） ·
-Drive 客户端与上传后删本地 · **第三方硬盘兼容性（硬盘未验证）** · **生态项目索引与能力边界** · Peach 媒体库部署 · h265 批量转码流水线
+Drive 客户端与上传后删本地 · **第三方硬盘兼容性（硬盘未验证）** · **生态项目索引与能力边界** · Peach 媒体库部署 · h265 批量转码流水线 · LDAP 服务端账号写入与客户端排障 · 配额（共享/用户）与验收
 
 > ⚠️ 其中 **DSM 升级、批量文件整理、硬盘兼容性改动**都属写操作或改配置，可能不可逆地改动设备或数据：
 > 动手前先备份、先干跑、先小批量验证。
@@ -231,12 +231,17 @@ python3 scripts/nas_nic_sample.py --ifaces eth0,eth2 --seconds 15
 | 跑 NFS 的读/写/随机读基准 | `nfs3_client.py read-sweep` / `write-sweep` / `randread-sweep` |
 | 有人说「NAS 慢」，先定位瓶颈在哪 | `nas_nic_sample.py` + `references/perf-and-network.md` |
 | 该选 NFS 还是 SMB | `references/nfs-service.md` 第六节对照表 |
+| 给共享文件夹或用户设额度 | `synosharequota set <共享> <MB>` / `set-user <共享> <用户> <MB>`（**Web API 设不了**，见 `references/quota.md`） |
+| 证明「写满真会卡住」给客户看 | `quota_verify.py --host <NAS_IP> --user <管理员> --password ***` |
+| 配额设了但写入不受限 / API 报 403 | `references/quota.md` 第 2.3 节（假成功陷阱） |
 | 看看有没有新版本 | `check_update.py` |
 | 给 NAS 做性能压测 / VDI 容量评估 / 排查读吞吐瓶颈 | `references/vdi-nas-perf-test.md`（fio/DiskSpd 口径 + SMB/静态路由调优 + 踩坑） |
 | 换盘重建后怎么验收 / 登录风暴归因 / 造多条真实 SMB 并发会话 | `references/vdi-nas-acceptance-and-diagnosis.md`（四类验收证据 + 六组实验定位 GIL + 独立会话并发法） |
 | 群晖作 AD 域控：查域用户/组/密码策略 | `nas_exec.py "samba-tool user list"`（只读；samba-tool 在 `/usr/local/bin/`） |
 | 建 GPO / 改 GPO（群晖域控无 ADWS，GPMC 不可用） | `references/synology-gpo.md`（LDAP + SYSVOL 直改完整清单） |
 | VDI 用户数据上 NAS：FSLogix ODFC 容器 / OST 重定向 | `references/fslogix-odfc.md`（共享 ACL + 注册表 10 值 + 验证） |
+| OA / 任何程序往群晖 LDAP Server 写账号 | `references/ldap-server-client.md`（posix 必备 8 属性、AD 属性必报 17/21/65、幂等 add→modify） |
+| DSM 加了 LDAP 域，但域用户一个都解析不出 | `references/ldap-server-client.md` 第 2.1 节（先查 `/usr/syno/etc/private/ldap.secret` 是否 49） |
 | 目录 ACL 细粒度控制（谁能建目录、谁能删） | `references/synoacltool-acl.md`（权限位映射 + 四大怪癖） |
 | 要把 DSM 升到新版本 / 批量升套件 | `references/dsm-upgrade.md`（官方通道下载 + `--start-force` + 重启收尾） |
 | 升级后容器全停了 / 套件版本对不上 | 同上（`docker start` 逐个拉、套件重新盘点） |
@@ -332,6 +337,8 @@ python3 scripts/first_run.py
 | `references/synoacltool-acl.md` | synoacltool ACL 实战：权限位映射、模板、四大怪癖、FSLogix 案例 |
 | `references/synology-gpo.md` | 群晖域控 GPO 管理：无 ADWS 时的 LDAP + SYSVOL 直改方案 |
 | `references/fslogix-odfc.md` | FSLogix ODFC 容器部署（群晖）：共享 ACL、注册表配置、验证 |
+| `references/ldap-server-client.md` | LDAP 服务端账号写入 / 客户端对接排障：posix vs AD 属性矩阵、`ldap.secret` 失效、sssd 日志 |
+| `references/quota.md` | 共享/用户配额：`synosharequota` 全语法、Web API 假成功、Btrfs 前提、回收延迟、多套 LDAP 落地 |
 | `references/dsm-upgrade.md` | DSM 固件升级 + 套件批量升级：官方通道下载、`--start-force`、重启收尾、盘点三坑 |
 | `references/bulk-file-rename.md` | 批量文件改名 / 归集 / 隔离：WAL 先行、跨子卷 EXDEV、干跑与冲突保护 |
 | `references/drive-client-and-retention.md` | Drive 客户端落点、同步 vs 备份方向性、FileStation 取证、安全删除七件套 |
@@ -346,6 +353,8 @@ python3 scripts/first_run.py
 | `scripts/nas_nfs.py` | 共享文件夹的 NFS 导出规则读写（默认只读；`set`/`revert` 需 `--yes`） |
 | `scripts/nfs3_client.py` | 纯 Python NFSv3 客户端：挂载验证 + 顺序读写 / 随机读 / 延迟基准（不需要管理员） |
 | `scripts/nas_nic_sample.py` | 在 NAS 上采样各网卡 RX/TX 速率，用于判定性能瓶颈在哪一侧（只读） |
+| `scripts/quota_verify.py` | 配额一键验收：20 项、约 110 秒，含双层配额 / 越权拒绝 / 回收延迟（需参数） |
+| `scripts/quota_verify_nas.sh` | NAS 侧配额验收辅助脚本（配合 `quota_verify.py` 使用） |
 | `scripts/pack_skill.py` | 打包（full/delta）+ 凭据扫描，命中凭据 exit 4 |
 | `scripts/peach_deploy.sh` | Peach 一键部署：前置检查 → 镜像源回退拉取 → `setpriv` 权限自检 → 起容器 → 取登录口令 |
 | `scripts/peach_pull.sh` | 国内环境可续传拉镜像：连通性自检分流 → 源 × 轮次重试 → 以「镜像真的落地」判成功 |

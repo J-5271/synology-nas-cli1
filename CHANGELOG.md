@@ -1,5 +1,22 @@
 # 版本记录（CHANGELOG）
 
+## 2026-12-11 · v1.8.0 双向合并：LDAP + 配额 + GitHub v1.7 全量回归
+
+- **背景**：本地 WorkBuddy SkillHub 快照被市场安装覆盖（`_skillhub_meta.json source=marketplace, version=1.3.0`；
+  `VERSION=1.4.0`、frontmatter `1.3.0`，且无 `.git`），GitHub 已到 v1.7.0。
+  本次以 GitHub 为基底双向合并：保留 GitHub v1.4~v1.7 的 13 个文件与全部历史，
+  吸收本地独有 LDAP / 配额增量，统一为 **1.8.0**。
+- **新增 `references/ldap-server-client.md`**（本地 v1.3.0 内容）：DS3018xs / DSM 7.3.2 作 Server、
+  DS918+ / DSM 7.3 作 Client 的 15 项属性实测矩阵；`ldap.secret` 绑定密码失效导致 `error 2702` 的判据；
+  群晖 LDAP Server 为 posix 体系（AD 属性 17/21/65、无 `ldapadd`/`ldapdelete`、slapd.d CRC32 校验）。
+- **新增 `references/quota.md` + `scripts/quota_verify.py` + `scripts/quota_verify_nas.sh`**（本地 v1.4.0 内容）：
+  `synosharequota` 全语法与 Btrfs 前提；Web API `403` / `success:true` 假成功陷阱；
+  双层配额精确卡点、删除后 0–3 秒回收延迟、NFS/SMB 客户端差异；20 项一键验收约 110 秒。
+- **索引与文档同步**：`SKILL.md` 补 LDAP 通路行、配额三条结论、官方 CLI 两行、两个踩坑提醒与档案 A 配额实测；
+  `README.md` 补 5 条场景速查与 4 条文件索引；`scripts/pack_skill.py` DOC_ORDER 纳入 2 篇参考 + 2 个脚本。
+- **校验**：`VERSION` / frontmatter / CHANGELOG 均为 1.8.0；`py_compile scripts/*.py`；
+  `pack_skill.py --mode full --no-state`；脱敏扫描 0 命中。
+
 > **已于 2026-11-01 并入整包 v2026.10**（2026-10 全部周增量已合并进主干，本地 tag `v2026.10`）
 >
 > 上一轮整包：**2026-10-02 并入 v2026.09**（2026-09 全部周增量已合并进主干，本地 tag `v2026.09`）
