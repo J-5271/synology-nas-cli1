@@ -3,6 +3,7 @@
 > **素材**：一份 DeepSeek 社群对话（2026-11-09 抓取）+ 对其中 10 个项目的**实时核对**
 > **核对方式**：`github_scout.py` 打分引擎 + GitHub 搜索接口逐个 `repo:` 精确查询（2026-11-09）
 > **核对口径**：星标 / 语言 / 许可证 / 最近提交均为当天实测，**不是**对话里引用的第三方聚合站数字
+> ｜**版本跟踪复核 2026-12-11**：10 个项目经 GitHub API 重抓，星标/语言/最近活动已更新到 §4
 >
 > ⚠️ 本篇是**决策参考 + 索引**，不含可执行代码。第三方的脚本**一个都没有打包进本技能包**，
 > 只做「什么问题 → 该看哪个项目 → 风险等级 → 链接」。
@@ -51,27 +52,34 @@
 
 ---
 
-## 4. 实测项目索引（2026-11-09，含核对纠错）
+## 4. 实测项目索引（2026-12-11 复核，含核对纠错）
 
-| 项目 | 星标 | 语言 | 许可证 | 最近提交 | 风险 | 什么时候看 |
+> 口径：星标 = `stargazers_count`；「最近活动」= GitHub `updated_at`（最后一次推送/活动），
+> 2026-11-09 那轮记的是「距当时最近提交几个月」，本轮改为直接写日期，便于下次比对。
+
+| 项目 | 星标 | 语言 | 许可证 | 最近活动 | 风险 | 什么时候看 |
 |---|---|---|---|---|---|---|
-| **RROrg/rr** | 8,764 | Shell | GPL-3.0 | 1.7 月 | 🔴 引导 | 在非群晖硬件上装 DSM 的首选之一 |
-| **007revad/Synology_HDD_db** | 5,994 | Shell | MIT | 0.5 月 | 🟡 改库 | 硬盘「未验证」→ `drive-compatibility.md` |
-| **AuxXxilium/arc** | 3,571 | Shell | GPL-3.0 | 0.3 月 | 🔴 引导 | 同上，硬件兼容性更广、流程更半自动 |
-| **SynoCommunity/spksrc** | 3,221 | C | **NOASSERTION** | 0.0 月 | 🟡 工具链 | 要自己编译/开发 SPK 套件时 |
-| **007revad/Synology_M2_volume** | 1,445 | Shell | MIT | 0.3 月 | 🔴 改分区 | 想把第三方 NVMe 建成存储池 |
-| **007revad/Synology_app_mover** | 1,163 | Shell | MIT | 1.0 月 | 🟡 迁移 | 建好 SSD 池后把套件/容器搬过去 |
-| **gshang2017/docker** | 884 | Shell | MIT | 0.1 月 | 🟡 配置 | 抄 Docker 编排模板 |
-| **jdel/sspks** | 282 | PHP | GPL-3.0 | 0.6 月 | 🟢 内网 | 自建套件源、内网分发 SPK |
-| **atom2ueki/mcp-server-synology** | 246 | Python | MIT | 0.9 月 | 🟢 只读为主 | 让 AI 通过 MCP 调 DSM；本包已覆盖同类能力 |
-| **erwinkramer/synology-nas-bootstrapper** | **18** | Shell | **NOASSERTION** | 1.7 月 | ⚪ 不用 | 批量初始化共享/Docker 用户；**星标不足以支撑采纳** |
+| **RROrg/rr** | 8,870 | Shell | GPL-3.0 | 2026-11-24 | 🔴 引导 | 在非群晖硬件上装 DSM 的首选之一 |
+| **007revad/Synology_HDD_db** | 6,075 | Shell | MIT | 2026-12-08 | 🟡 改库 | 硬盘「未验证」→ `drive-compatibility.md` |
+| **AuxXxilium/arc** | 3,621 | Shell | GPL-3.0 | 2026-12-11 | 🔴 引导 | 同上，硬件兼容性更广、流程更半自动 |
+| **SynoCommunity/spksrc** | 3,232 | **Makefile** | **NOASSERTION** | 2026-12-11 | 🟡 工具链 | 要自己编译/开发 SPK 套件时 |
+| **007revad/Synology_M2_volume** | 1,457 | Shell | MIT | 2026-12-07 | 🔴 改分区 | 想把第三方 NVMe 建成存储池 |
+| **007revad/Synology_app_mover** | 1,174 | Shell | MIT | 2026-12-10 | 🟡 迁移 | 建好 SSD 池后把套件/容器搬过去 |
+| **gshang2017/docker** | 886 | Shell | MIT | 2026-12-07 | 🟡 配置 | 抄 Docker 编排模板 |
+| **jdel/sspks** | 284 | PHP | GPL-3.0 | 2026-11-19 | 🟢 内网 | 自建套件源、内网分发 SPK |
+| **atom2ueki/mcp-server-synology** | 273 | Python | MIT | 2026-12-10 | 🟢 只读为主 | 让 AI 通过 MCP 调 DSM；本包已覆盖同类能力 |
+| **erwinkramer/synology-nas-bootstrapper** | **18** | Shell | **NOASSERTION** | 2026-09-19 | ⚪ 不用 | 批量初始化共享/Docker 用户；**星标不足以支撑采纳** |
+
+> 与 2026-11-09 那轮相比：rr 8,764→8,870、arc 3,571→3,621（比值仍 ≈2.45×，结论不变）；
+> HDD_db 5,994→6,075；spksrc 的 GitHub 语言字段由 C 变为 **Makefile**（构建框架以 Makefile 为主，
+> 不影响「不能当依赖直接引用」的判断）；bootstrapper 仍是 18 星、许可证仍 `NOASSERTION`。
 
 > 风险图例：🔴 碰了可能开不了机或丢池 · 🟡 改配置/改库，须备份与回滚预案 · 🟢 低风险 · ⚪ 不建议
 
 ### 4.1 对话里的数字有三处对不上
 
-1. **把 arc 当成引导器的代表，漏了更大的 rr。** 实测 `RROrg/rr` **8,764** 星，
-   是 `AuxXxilium/arc`（3,571）的 **2.4 倍**，且两者同为 GPL-3.0。
+1. **把 arc 当成引导器的代表，漏了更大的 rr。** 实测 `RROrg/rr` **8,870** 星，
+   是 `AuxXxilium/arc`（3,621）的 **2.45 倍**，且两者同为 GPL-3.0。
    对话只给了 arc 的"约 3.4k"，容易让人以为 arc 是社区主流。
 2. **`synology-nas-bootstrapper` 只有 18 星，被列进「高星项目」是错的。**
    它和 3k+ 的项目并列在同一个清单里，读者会误判成熟度。实测最近提交 1.7 个月前，

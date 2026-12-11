@@ -1,5 +1,7 @@
 # 配额（共享文件夹 / 用户）与 Linux 客户端接入
 
+> **版本跟踪 2026-12-11**：上游 DSM `synosharequota` CLI；实测基线 DS918+ / DSM 7.3-81180（2026-12-11 实测），结论为 CLI 行为不随 Update 变。
+
 > 实测环境：DS918+ / DSM **7.3-81180**（`/volume1` 885GB、`/volume2` 1.8TB，均 Btrfs）。
 > 所有"实测"标注均为本机 `synosharequota` + Windows SMB 客户端 + NAS 本地 `su` 写入验证得出。
 

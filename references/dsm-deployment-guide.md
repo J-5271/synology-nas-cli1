@@ -1,5 +1,7 @@
 # 新机开荒部署要点（提炼自官方《Synology NAS 部署指南》DSM 6.2）
 
+> **版本跟踪 2026-12-11**：本篇提炼自官方《部署指南》**V1.0.0（DSM 6.2）**；DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note），7.x 装机差异以本文「本机实操」节与官方知识库为准。
+
 > **来源**：群晖官方《Synology NAS 部署指南》V1.0.0（基于 DSM 6.2，面向机架式机型/企业部署）
 > PDF：<https://cndl.synology.cn/download/Document/Software/UserGuide/Os/DSM/6.2/chs/Synology_NAS_Deployment_Guide_DSM_6_2_chs.pdf>
 >

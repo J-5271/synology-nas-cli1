@@ -1,5 +1,7 @@
 # 局域网发现：把 NAS 找出来（findhostd / mDNS / SSDP）
 
+> **版本跟踪 2026-12-11**：无外部上游（本包脚本 `syno_findhost.py` / `discover_nas.py`）；协议层 findhostd / mDNS / SSDP 不随 DSM 版本变。
+
 不知道 NAS 的 IP、不知道 DSM 端口是多少时，先做发现，再谈连接。
 两条脚本互补，**实测单用哪一条都会漏设备**。
 

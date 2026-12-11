@@ -1,7 +1,7 @@
 ---
 name: synology-nas-cli
 description: "通过 SSH（root/官方 CLI）或 DSM Web API 管理群晖 Synology NAS（DSM）：查状态、管用户与共享、传文件、局域网发现、NFS、性能诊断、首次装机 UI 初始化、synopkg 套件安装、DSM 升级、批量整理、硬盘兼容性、媒体与转码、LDAP 账号写入与配额验收。默认只读，改配置需显式确认。当用户提到群晖 / Synology / NAS / DSM / NFS / LDAP / 配额 / 装系统 / 装套件 / synopkg install / 服务器名 / 管理员账号 / synouser / synoshare / dsm_api 时使用。"
-version: 1.9.0
+version: 1.10.0
 display_name: "群晖 NAS 管理助手"
 display_name_en: "Synology NAS CLI Manager"
 description_zh: "群晖 Synology NAS（DSM）实操技能包：SSH root、官方 CLI、DSM Web API、FileStation、AD 域控、浏览器自动化、首次装机 UI 初始化（服务器名/管理员账号密码）、synopkg 套件安装；覆盖巡检、NFS、性能诊断、系统升级、批量文件整理、硬盘兼容性、Peach 与 h265 转码、LDAP 服务端账号写入与客户端排障、共享与用户配额验收。只读优先，改配置/破坏性操作需显式确认。"

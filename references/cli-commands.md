@@ -1,5 +1,7 @@
 # Synology NAS 官方 CLI 管理命令
 
+> **版本跟踪 2026-12-11**：本篇引用 **2021 年版**《CLI Administrator Guide》（DSM 6 时代）；DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note），7.x 命令差异以设备 `<工具> --help` 为准。
+
 来源：ima「synology开发相关」知识库 — CLI Administrator Guide for Synology NAS
 （© 2015-2021 Synology Inc.）。命令路径均为 /usr/syno/sbin/，
 所有工具仅允许 super-user（root）执行，成功返回 0，出错返回 >0。

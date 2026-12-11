@@ -1,5 +1,7 @@
 # DSM Web API 通路（已在真实 DS918+ 上验证）
 
+> **版本跟踪 2026-12-11**：上游 DSM Web API（SYNO.API）；实测基线 DS918+ / DSM 7.3-81180（1644 个 API）。DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note）。
+
 除 SSH 外，DSM 还有一套官方 HTTP Web API，能在不启用 SSH 的情况下管理 NAS。
 以下结论均在真实 DS918+（注册了 1644 个 API）上实测通过，不是推测。
 

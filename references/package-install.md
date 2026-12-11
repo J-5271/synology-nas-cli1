@@ -1,5 +1,7 @@
 # 套件离线安装 + 共享文件夹 + 日志归档（Web API 路线）
 
+> **版本跟踪 2026-12-11**：上游 DSM Web API（Package 系列）；基线同 `dsm-web-api.md`（DSM 7.3-81180 实测）。DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note）。
+
 > 配套脚本：`scripts/install_packages.py`（纯标准库，复用 `dsm_api.py` 的 DSM 传输层）。
 > 凭据约定与 `dsm_api.py` 一致：`DSM_HOST / DSM_ACCOUNT / DSM_PASSWORD / DSM_VERIFY_SSL`。
 

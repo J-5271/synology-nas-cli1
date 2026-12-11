@@ -1,5 +1,7 @@
 # synoacltool ACL 实战：权限位映射与群晖怪癖
 
+> **版本跟踪 2026-12-11**：上游 DSM `synoacltool`；实测基线 DS918+ / DSM 7.3 + Samba AD（2026-10-12），2026-12-11 未复测。
+
 > 基于 2026-10-12 实操（DS918+ / DSM 7.3 / Samba AD 域控），全部经过真实验证。
 > 改 ACL 是写操作：先 `synoacltool -get` 留底，再小步改，改完立刻核对。
 

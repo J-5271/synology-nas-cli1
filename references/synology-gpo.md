@@ -1,5 +1,7 @@
 # 群晖域控 GPO 管理（无 ADWS 绕过方案）
 
+> **版本跟踪 2026-12-11**：上游 Samba AD DC（DSM Directory Server）；实测基线 DSM 7.3 + Windows 11 管理机（2026-10-12），未复测。
+
 > 基于 2026-10-12 实操：群晖 Directory Server（Samba AD DC）+ Windows 11 管理机，
 > 成功创建并生效一个 registry 型 GPO。写操作前先 `--dry-run`，先备份再改。
 > 脱敏：`<域>` `<域fqdn>` `<NAS-IP>` 等一律用占位符。

@@ -239,3 +239,19 @@ docker exec h265 bash /proc_scan.sh
 音频码率kbps/状态/转码后GB/压缩率/音轨文件/备注`。
 状态取值：`待转码 / 已转码 / 跳过_低清<1000p / 跳过_低码率<2.0M / 跳过_已HEVC /
 多版本_待人工判断 / 源文件缺失 / 探测失败`。
+
+---
+
+## 七、版本跟踪（2026-12-11 复核）
+
+| 项 | 值 |
+|---|---|
+| 本文实测基线 | DS423+ / **DSM 7.4.1-90080**；编码器 `hevc_qsv`（UHD 600） |
+| ffmpeg 来源 | `jellyfin/jellyfin` 镜像自带的 `/usr/lib/jellyfin-ffmpeg/ffmpeg` |
+| 上游 ffmpeg 包最新 | **jellyfin-ffmpeg v8.1.3-2**（2026-11-03，仓库 `jellyfin/jellyfin-ffmpeg`） |
+
+- 本文所有参数（`-c:v hevc_qsv -global_quality 26 -preset …`）是在**当时镜像内的 ffmpeg** 上跑出来的；
+  `jellyfin-ffmpeg` 已从 7.x 线进到 **8.x** 线，**未在新版复测**。
+- 升级镜像后建议先跑一条 3 分钟样片验证三件事：`hevc_qsv` 初始化成功、
+  `-global_quality` 语义未变（仍是 QSV 的 ICQ 质量档）、产出仍是 8-bit HEVC 且能被播放端解码。
+- 流水线本身（fd 3 喂清单、`-nostdin`、双指针分工、台账对账）与 ffmpeg 版本无关，照旧可用。

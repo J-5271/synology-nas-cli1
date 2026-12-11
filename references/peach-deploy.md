@@ -4,6 +4,8 @@
 > 官方依据：仓库 `peach-mitao/peach` 的 `docs/DOCKER.md`（2026-11-03 抓取），
 > 镜像仓库 <https://hub.docker.com/r/longmeidao/peach>，官网 <https://peach.video>。
 > 实测机型：DS423+ / DSM 7.4.1-90080 update1 / Docker root dir `/volume2/@docker`。
+> ｜**版本跟踪复核 2026-12-11**：上游已到 **v0.65.0**（2026-12-06）。本文的配置接口与坑
+> 全部基于 **0.50.0 实测**，0.50.0→0.65.0 之间官方迭代很快（详见 §七）；升级前先按 §七 复核。
 
 Peach 是 **单用户、本地优先** 的个人媒体库：扫描目录 → 识别番号 → 抓元数据与封面 →
 生成播放墙 → 浏览器播放。数据全部落在 `/data` 的 SQLite 里，**扫描不改动原文件**。
@@ -15,8 +17,8 @@ Peach 是 **单用户、本地优先** 的个人媒体库：扫描目录 → 识
 
 | # | 坑 | 现象 | 解法 |
 |---|---|---|---|
-| 1 | **没有 `latest` 标签** | `docker pull longmeidao/peach` 报 manifest unknown | 官方只推**版本号**与 `edge`，必须写明 tag，如 `longmeidao/peach:0.50.0` |
-| 2 | **容器固定以 UID 1000 运行** | 扫得到目录但播放/抽帧失败，日志报权限 | DSM 没有 uid 1000，用 `--user <真实uid>:<gid>` 覆盖；DSM 上 `jie` 是 `1026:100` |
+| 1 | **镜像 tag 别留空** | 早期版本 `docker pull longmeidao/peach` 报 manifest unknown | 官方现在除版本号外也推 `edge` / `latest`（指向最新发布），但**生产建议锁版本号**，如 `longmeidao/peach:0.65.0`，否则重建容器可能被动升级 |
+| 2 | **容器固定以 UID 1000 运行** | 扫得到目录但播放/抽帧失败，日志报权限 | DSM 没有 uid 1000，用 `--user <真实uid>:<gid>` 覆盖；DSM 上管理员账号通常是 `1026:100` |
 | 3 | **`--user` 只管主组，不管属组**（最容易被漏掉） | 日志正常、健康检查 200，但容器内 `ls /media` 报 `Permission denied` | DSM 共享文件夹 ACL 通常只授权 `group:administrators`（**GID 101**），容器不会继承宿主机账号的属组，必须再加 **`--group-add 101`** |
 | 4 | **媒体目录 ACL 不放行** | 同上 | `synoacltool -get <目录>` 核实；要有 `user:<uid>` 或 `group:administrators` 的 `r-x` 一条 |
 | 5 | **把整个共享挂进去** | 转码临时目录、回收站被当成作品扫进库 | `/media` 只挂**具体媒体子目录**，不要挂共享根 |
@@ -25,7 +27,7 @@ Peach 是 **单用户、本地优先** 的个人媒体库：扫描目录 → 识
 坑 3 的完整证据链（DS423+ / DSM 7.4.1-90080 实测）：
 
 ```
-id jie            → uid=1026(jie) gid=100(users) groups=100(users),101(administrators),65536(sese)
+id <user>         → uid=1026(<user>) gid=100(users) groups=100(users),101(administrators),65536(sese)
 synoacltool -get  → [7] group:administrators:allow:rwxpdDaARWc--:fd--
 docker run --user 1026:100 ...            → docker exec -u 1026:100 peach ls /media
                                             ls: cannot open directory '/media': Permission denied
@@ -98,7 +100,7 @@ IMG=longmeidao/peach:0.50.0
 NAME=peach
 MEDIA=/volume1/学习资料/AV        # 只挂具体媒体目录
 DATA=/volume2/peach-data          # 放 SSD 卷，减少 HDD 读写噪音
-UID_N=1026                        # jie
+UID_N=1026                        # 管理员账号
 GID_N=100                         # users
 
 # 1) 先把镜像搞下来（国内必看上一节；拉取中断可反复重跑，已完成的层会复用）
@@ -278,3 +280,24 @@ mount = '/media'
 > 想省事也可以完全走页面：登录后配置页 → 媒体目录填 `/media` → 保存；访问密码在「访问设置」里改。
 > 接口这条路的价值在于可脚本化、可远程（在同一台 NAS 上）复现。
 
+
+---
+
+## 八、版本跟踪（2026-12-11 复核）
+
+| 项 | 值 |
+|---|---|
+| 本文实测基线 | **0.50.0**（2026-11-03，DS423+ / DSM 7.4.1-90080 update1） |
+| 上游最新 release | **v0.65.0**（2026-12-06） |
+| 仓库 | `peach-mitao/peach`，约 **15.8k ★**，AGPL-3.0，2026-08 建仓、迭代极快 |
+| 镜像 | `longmeidao/peach:<版本>` 与 `ghcr.io/peach-mitao/peach:<版本>`（同一镜像，Docker Hub 拉取受限时用 ghcr） |
+
+0.50.0 → 0.65.0 之间与**部署/运维**相关的官方变更（按 release notes，未逐条实测）：
+
+- 桌面安装包与 Docker 镜像统一按版本号发布；`edge` / `latest` 跟随最新发布，**生产别用浮动 tag**。
+- 新增「浏览文件」全屏页、AI 助手、通知中心、本机诊断导出等；配置页结构多次调整
+  （例如「视频播放」设置移到「媒体库与入库」）——**按页面路径找设置时以当前版本为准**。
+- Docker 更新方式仍是「拉新镜像 + 重建容器」，启用 Watchtower 时配置页提供一键更新。
+
+⚠️ **§七 的三个接口（`/login`、`/api/configuration`、`/api/configuration/access`）在 0.50.0 上实测**；
+0.65.0 未复测。升级后先跑一遍 §七 的第 2 步（读配置），确认 `revision` 字段仍在、结构未变，再写配置。

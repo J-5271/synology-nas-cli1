@@ -1,5 +1,7 @@
 # Synology 错误码对照表
 
+> **版本跟踪 2026-12-11**：本篇引自 **2021 年版**《CLI Administrator Guide》第 3 章（DSM 6 时代）；DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note）。
+
 来源：ima「synology开发相关」知识库 — CLI Administrator Guide for Synology NAS 第 3 章。
 所有 syno 系列 CLI 工具成功返回 0，出错返回 >0；
 排查时优先对照下表定位根因。

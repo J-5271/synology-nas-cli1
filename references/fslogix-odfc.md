@@ -1,5 +1,7 @@
 # FSLogix ODFC 容器部署（群晖 NAS）
 
+> **版本跟踪 2026-12-11**：上游 Microsoft FSLogix + DSM Directory Server；实测基线 DSM 7.3 + Samba AD（2026-10-12），2026-12-11 未复测。
+
 > 基于 2026-10-12 实操：DS918+ / DSM 7.3 + Directory Server（Samba AD 域控），
 > 全部经过真实验证。写操作前先 `--dry-run`；本文命令均为 root 权限。
 > 脱敏：`<域名>` `<共享>` `<NAS-FQDN>` 等一律用占位符，落地时替换为自己的值。

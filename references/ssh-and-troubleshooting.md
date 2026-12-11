@@ -1,5 +1,7 @@
 # SSH 登录与常见故障处理
 
+> **版本跟踪 2026-12-11**：上游 Synology 官方知识中心（SSH / 终端机）；DSM 上游最新 **7.4.1-90080 Update 2**（2026-11-24，官方 release note），路径与开关以 7.4.1 控制面板为准。
+
 来源：Synology 官方知识中心 https://kb.synology.cn/zh-cn/
 （SSH root 登录教程、SSH RSA 密钥登录教程、终端机帮助页、Telnet/SSH 标签页文章）。
 
